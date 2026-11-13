@@ -1,0 +1,101 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-page: var(--bg-primary);
+  --color-surface: var(--bg-secondary);
+  --color-subtle: var(--bg-tertiary);
+  --color-foreground: var(--text-primary);
+  --color-secondary: var(--text-secondary);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent-primary);
+  --color-accent-hover: var(--accent-hover);
+  --color-outline: var(--border-color);
+  --color-on-accent: var(--text-on-accent);
+  --color-on-accent-hover: var(--text-on-accent-hover);
+  --color-scrim: #12151A;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --bg-primary: #F8F9FA;
+    --bg-secondary: #FFFFFF;
+    --bg-tertiary: #EEF1F4;
+    --text-primary: #1E293B;
+    --text-secondary: #475569;
+    --text-muted: #94A3B8;
+    --accent-primary: #3B82F6;
+    --accent-hover: #2563EB;
+    --border-color: #E2E8F0;
+    --text-on-accent: #12151A;
+    --text-on-accent-hover: #FFFFFF;
+    --font-display: 'Cinzel', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg-primary: #12151A;
+    --bg-secondary: #1A1E26;
+    --bg-tertiary: #242933;
+    --text-primary: #E2E8F0;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    --accent-primary: #60A5FA;
+    --accent-hover: #93C5FD;
+    --border-color: #2A303C;
+    --text-on-accent-hover: #12151A;
+  }
+
+  *, ::before, ::after, ::backdrop {
+    border-color: var(--border-color);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  input, textarea, select {
+    accent-color: var(--accent-primary);
+  }
+
+  input::placeholder, textarea::placeholder {
+    color: var(--text-muted);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 3px;
+  }
+
+  h1, h2, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Subtle custom scrollbars for card oracle text and drawers */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text-muted) 25%, transparent);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--text-muted) 45%, transparent);
+}

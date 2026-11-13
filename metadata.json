@@ -1,0 +1,6 @@
+{
+  "name": "TinDeck — MTG Commander Discovery",
+  "description": "A Tinder-style swipe discovery and deck-building shortlist application for Magic: The Gathering Commanders with Scryfall integration, color identity filtering, and collection insights.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
