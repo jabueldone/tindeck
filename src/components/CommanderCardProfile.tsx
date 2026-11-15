@@ -7,6 +7,8 @@ import {
   ShieldCheck,
   Sparkles,
   BookOpen,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { CommanderCard, SwipeStatus } from '../types/commander';
 import {
@@ -59,6 +61,7 @@ const SingleCommanderCardLayer: React.FC<SingleCardLayerProps> = ({
   const [dragOffset, setDragOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [exitDirection, setExitDirection] = useState<'left' | 'right' | 'up' | null>(null);
+  const [copyState, setCopyState] = useState<'idle' | 'copied'>('idle');
 
   const startPosRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -93,6 +96,29 @@ const SingleCommanderCardLayer: React.FC<SingleCardLayerProps> = ({
     (imageStage === 'primary' && rawImageUri ? rawImageUri : scryfallNamedImageUri);
 
   const accent = getCommanderIdentityAccent(card.color_identity);
+
+  const handleCopyName = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(displayName);
+      } else if (typeof document !== 'undefined') {
+        const textarea = document.createElement('textarea');
+        textarea.value = displayName;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+      setCopyState('copied');
+      window.setTimeout(() => setCopyState('idle'), 1400);
+    } catch (error) {
+      console.warn('Unable to copy card name:', error);
+    }
+  };
 
   const handleFlipFace = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -380,6 +406,20 @@ const SingleCommanderCardLayer: React.FC<SingleCardLayerProps> = ({
               {displayTypeLine}
             </p>
           </div>
+
+          <button
+            type="button"
+            onClick={handleCopyName}
+            aria-label={copyState === 'copied' ? 'Card name copied' : 'Copy card name'}
+            title={copyState === 'copied' ? 'Copied!' : 'Copy card name'}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-outline bg-subtle text-secondary transition-colors hover:bg-page hover:text-foreground"
+          >
+            {copyState === 'copied' ? (
+              <Check className="h-3.5 w-3.5 text-emerald-400" />
+            ) : (
+              <Copy className="h-3.5 w-3.5" />
+            )}
+          </button>
         </div>
 
         {/* Unboxed Metadata Bar & Expand Toggle */}
