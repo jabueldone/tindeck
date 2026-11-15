@@ -36,6 +36,6 @@ test('commander card shows a copy button for the card name', () => {
     />
   );
 
-  assert.match(html, /Copy commander name/i);
-  assert.match(html, /aria-label="Copy commander name"/i);
+  assert.match(html, /Copy card name/i);
+  assert.match(html, /aria-label="Copy card name"/i);
 });
