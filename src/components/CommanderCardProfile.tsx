@@ -325,31 +325,38 @@ const SingleCommanderCardLayer: React.FC<SingleCardLayerProps> = ({
             className="absolute top-3.5 right-3.5 z-20 inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl bg-scrim/85 hover:bg-surface text-accent border border-accent/40 text-xs font-medium shadow-md transition-colors whitespace-nowrap shrink-0"
           >
             <RotateCw className="w-3.5 h-3.5" />
-            <span>Flip Face ({faceIndex + 1}/{card.card_faces?.length})</span>
+            <span>({faceIndex + 1}/{card.card_faces?.length})</span>
           </button>
         )}
 
         {/* Bottom Gradient Scrim for Legible Profile Header */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-scrim via-scrim/75 to-transparent" />
 
-        {/* Bottom Overlay inside Image Frame: Price & Set/Rarity Metadata */}
-        <div className="absolute bottom-2.5 inset-x-4 flex items-center justify-between text-xs text-slate-200">
-          <div className="flex items-center gap-1.5 font-mono-tabular">
-            <span className="font-semibold text-accent">
-              {formatPhpPrice(card.php_price)}
-            </span>
-            <span aria-hidden="true" className="text-secondary">·</span>
-            <span className="text-slate-300">{card.set}</span>
-            <span aria-hidden="true" className="text-secondary">·</span>
-            <span className="capitalize text-slate-300">{card.rarity}</span>
+        {/* Bottom Overlay inside Image Frame: Mana Cost, Price & Set/Rarity Metadata */}
+        <div className="absolute bottom-2.5 inset-x-4 flex items-center justify-between gap-3 text-xs text-slate-200">
+          <div className="flex min-w-0 flex-1 items-center justify-end gap-2 sm:gap-2.5">
+            <div className="flex min-w-0 items-center gap-1.5 font-mono-tabular truncate">
+              <span className="font-semibold text-accent shrink-0">
+                {formatPhpPrice(card.php_price)}
+              </span>
+              <span aria-hidden="true" className="text-secondary shrink-0">·</span>
+              <span className="text-slate-300 truncate">{card.set}</span>
+              <span aria-hidden="true" className="text-secondary shrink-0">·</span>
+              <span className="capitalize text-slate-300 shrink-0">{card.rarity}</span>
+            </div>
+
+            <div className="ml-auto shrink-0">
+              <ManaCostRow manaCost={displayManaCost} size="sm" />
+            </div>
+              <span aria-hidden="true" className="text-secondary shrink-0">·</span>
           </div>
 
           {displayPower !== undefined && displayToughness !== undefined ? (
-            <div className="font-mono-tabular font-semibold text-sm text-white">
+            <div className="shrink-0 font-mono-tabular font-semibold text-sm text-white">
               {displayPower}/{displayToughness}
             </div>
           ) : displayLoyalty ? (
-            <div className="font-mono-tabular font-semibold text-xs text-accent">
+            <div className="shrink-0 font-mono-tabular font-semibold text-xs text-accent">
               Loyalty {displayLoyalty}
             </div>
           ) : null}
@@ -372,9 +379,6 @@ const SingleCommanderCardLayer: React.FC<SingleCardLayerProps> = ({
             <p className="text-xs text-secondary mt-0.5 truncate">
               {displayTypeLine}
             </p>
-          </div>
-          <div className="flex flex-col items-end gap-1.5 shrink-0">
-            <ManaCostRow manaCost={displayManaCost} size="md" />
           </div>
         </div>
 
@@ -407,7 +411,7 @@ const SingleCommanderCardLayer: React.FC<SingleCardLayerProps> = ({
               className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-lg text-xs font-medium text-secondary hover:bg-subtle transition-colors whitespace-nowrap shrink-0"
             >
               <BookOpen className="w-3.5 h-3.5" />
-              <span>{isExpanded ? 'Hide Bio' : 'Read Bio'}</span>
+              <span>{isExpanded ? 'Hide Text' : 'Read Text'}</span>
               {isExpanded ? (
                 <ChevronUp className="w-3.5 h-3.5" />
               ) : (
@@ -417,7 +421,7 @@ const SingleCommanderCardLayer: React.FC<SingleCardLayerProps> = ({
           ) : (
             <span className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] text-xs font-medium text-muted whitespace-nowrap shrink-0">
               <BookOpen className="w-3.5 h-3.5" />
-              <span>Read Bio</span>
+              <span>Read Text</span>
             </span>
           )}
         </div>

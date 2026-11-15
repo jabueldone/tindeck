@@ -313,17 +313,17 @@ export function exportShortlistText(
       .join('\n');
   }
 
-  return shortlisted
-    .map((c) => {
-      const status =
-        swipes[c.id]?.status === 'superliked' ? '[SUPER LIKE - BUILD NEXT]' : '[FAVORITE]';
+  return [
+    'Name,Vote,Tags',
+    ...shortlisted.map((c) => {
+      const status = swipes[c.id]?.status === 'superliked' ? 'Super Like' : 'Like';
       const noteObj = annotations[c.id];
-      const tags =
-        noteObj?.tags && noteObj.tags.length > 0 ? ` | Tags: ${noteObj.tags.join(', ')}` : '';
-      const notes = noteObj?.notes ? `\n   Note: ${noteObj.notes}` : '';
-      return `${status} 1x ${c.name} (${c.color_identity.join('')}) — ${formatPhpPrice(c.php_price)}${tags}${notes}`;
-    })
-    .join('\n\n');
+      const safeName = c.name.split(' // ')[0].trim();
+      const moxfieldName = `1 ${safeName} (${c.set.toUpperCase()})`;
+      const tags = noteObj?.tags?.length ? noteObj.tags.join(', ') : '';
+      return `"${moxfieldName}","${status}","${tags.replace(/"/g, '""')}"`;
+    }),
+  ].join('\n');
 }
 
 /**

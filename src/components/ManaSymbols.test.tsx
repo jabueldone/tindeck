@@ -26,8 +26,22 @@ test('basic mana uses the supplied images with accessible labels at both sizes',
   }
 });
 
-test('numeric, variable, hybrid, Phyrexian, and special symbols retain their labels', () => {
-  for (const symbol of ['2', 'X', 'W/U', 'G/P', 'T', 'S']) {
+test('Phyrexian mana symbols render their dedicated image assets', () => {
+  for (const [color, label] of [
+    ['W', 'White'],
+    ['U', 'Blue'],
+    ['B', 'Black'],
+    ['R', 'Red'],
+    ['G', 'Green'],
+  ] as const) {
+    const markup = renderToStaticMarkup(<ManaSymbolBadge symbol={`{${color}/P}`} />);
+    assert.match(markup, new RegExp(`src="/mana/${color}P\\.webp"`));
+    assert.ok(markup.includes(`alt="${label} mana"`));
+  }
+});
+
+test('numeric, variable, and other hybrid symbols retain their labels', () => {
+  for (const symbol of ['2', 'X', 'W/U', 'T', 'S']) {
     const markup = renderToStaticMarkup(<ManaSymbolBadge symbol={`{${symbol}}`} />);
     assert.ok(markup.includes(`>${symbol}</span>`));
     assert.ok(!markup.includes('<img'));

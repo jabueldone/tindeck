@@ -17,6 +17,7 @@ import {
   Layers,
   History as HistoryIcon,
   BarChart3,
+  Menu,
 } from 'lucide-react';
 import {
   CommanderCard,
@@ -76,6 +77,8 @@ export default function App() {
   };
   const [isCardExpanded, setIsCardExpanded] = useState<boolean>(false);
   const [mobileFilterOpen, setMobileFilterOpen] = useState<boolean>(false);
+  const [mobileFilterClosing, setMobileFilterClosing] = useState<boolean>(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   // Optional Quick Note Prompt for Super Liked Commander
@@ -198,6 +201,15 @@ export default function App() {
 
   const handleFetchMoreScryfall = () => { void controller.retry(); };
 
+  const closeMobileFilter = useCallback(() => {
+    if (!mobileFilterOpen) return;
+    setMobileFilterClosing(true);
+    window.setTimeout(() => {
+      setMobileFilterOpen(false);
+      setMobileFilterClosing(false);
+    }, 200);
+  }, [mobileFilterOpen]);
+
   const handleResetIgnored = () => {
     void controller.mutate(resetPassed);
   };
@@ -247,17 +259,30 @@ export default function App() {
       {/* Top Navigation Bar (Strict 3-Zone Top Bar Contract) */}
       <header className="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-outline">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-8 px-4 sm:px-6 h-14">
-          {/* Zone 1: Single text element wordmark */}
-          <a
-            href="#discover"
-            onClick={(e) => {
-              e.preventDefault();
-              setActiveTab('discover');
-            }}
-            className="font-display text-lg font-bold tracking-tight text-foreground whitespace-nowrap shrink-0"
-          >
-            TinDeck
-          </a>
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-outline bg-surface text-secondary hover:border-outline transition-colors"
+            >
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
+
+            {/* Zone 1: Single text element wordmark */}
+            <a
+              href="#discover"
+              onClick={(e) => {
+                e.preventDefault();
+                setActiveTab('discover');
+                setMobileMenuOpen(false);
+              }}
+              className="font-display text-lg font-bold tracking-tight text-foreground whitespace-nowrap shrink-0"
+            >
+              TinDeck
+            </a>
+          </div>
 
           {/* Zone 2: 4 Single-line Navigation Links */}
           <nav
@@ -310,42 +335,17 @@ export default function App() {
             </button>
           </nav>
 
-          {/* Zone 3: 1 Primary Action Button */}
-          <div className="flex items-center shrink-0">
-            <button
-              type="button"
-              onClick={() => setActiveTab('matches')}
-              className="px-3.5 py-1.5 min-h-[36px] text-xs font-semibold text-on-accent bg-accent hover:bg-accent-hover rounded-lg transition-colors whitespace-nowrap shrink-0 hover:text-on-accent-hover"
-            >
-              Shortlist ({shortlistCount})
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Workspace Utility Strip */}
-      <div className="border-b border-outline/70 bg-subtle/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-1.5 sm:py-2 flex items-center justify-between gap-3 text-xs text-secondary">
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="hidden sm:inline truncate">
-              Shortcuts: <strong className="text-secondary">←</strong> Pass ·{' '}
-              <strong className="text-secondary">→</strong> Favorite ·{' '}
-              <strong className="text-secondary">↑</strong> Super Like ·{' '}
-              <strong className="text-secondary">Z</strong> Undo ·{' '}
-              <strong className="text-secondary">Space</strong> Bio
-            </span>
-            <span className="sm:hidden whitespace-nowrap truncate">
-              Swipe or tap to curate
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Zone 3: Filter + Settings controls */}
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             {activeTab === 'discover' && (
               <button
                 type="button"
-                onClick={() => setMobileFilterOpen((prev) => !prev)}
-                aria-label="Toggle Filter Drawer"
-                className="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[34px] rounded-lg border border-outline bg-surface text-secondary font-medium whitespace-nowrap"
+                onClick={() => {
+                  setMobileFilterClosing(false);
+                  setMobileFilterOpen(true);
+                }}
+                aria-label="Open filters"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[34px] rounded-lg border border-outline bg-surface text-secondary hover:border-outline transition-colors whitespace-nowrap"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5 text-accent" />
                 <span>Filters</span>
@@ -358,15 +358,117 @@ export default function App() {
               aria-label="Open settings"
               aria-haspopup="dialog"
               aria-expanded={settingsOpen}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[34px] rounded-lg border border-outline bg-surface text-secondary hover:border-outline transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[34px] rounded-lg border border-outline bg-surface text-secondary hover:border-outline transition-colors whitespace-nowrap"
             >
               <Settings className="w-3.5 h-3.5" />
               <span>Settings</span>
             </button>
-
           </div>
         </div>
+      </header>
+
+      <div
+        className={`md:hidden fixed inset-y-0 left-0 z-40 w-[82vw] max-w-[290px] transform transition-transform duration-200 ease-out ${
+          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="h-full border-r border-outline bg-surface/95 backdrop-blur-md shadow-2xl">
+          <div className="flex items-center justify-between border-b border-outline px-4 h-14">
+            <span className="font-display text-lg font-bold tracking-tight text-foreground">TinDeck</span>
+            <button
+              type="button"
+              aria-label="Close navigation menu"
+              onClick={() => setMobileMenuOpen(false)}
+              className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-secondary hover:bg-subtle"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <nav className="flex flex-col gap-1 p-3">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('discover');
+                setMobileMenuOpen(false);
+              }}
+              className={`px-3 py-2.5 rounded-lg text-left text-sm font-medium ${
+                activeTab === 'discover' ? 'bg-accent/10 text-accent' : 'text-secondary hover:bg-subtle'
+              }`}
+            >
+              Discover ({discoveryQueue.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('matches');
+                setMobileMenuOpen(false);
+              }}
+              className={`px-3 py-2.5 rounded-lg text-left text-sm font-medium ${
+                activeTab === 'matches' ? 'bg-accent/10 text-accent' : 'text-secondary hover:bg-subtle'
+              }`}
+            >
+              Matches ({shortlistCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('history');
+                setMobileMenuOpen(false);
+              }}
+              className={`px-3 py-2.5 rounded-lg text-left text-sm font-medium ${
+                activeTab === 'history' ? 'bg-accent/10 text-accent' : 'text-secondary hover:bg-subtle'
+              }`}
+            >
+              History
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('stats');
+                setMobileMenuOpen(false);
+              }}
+              className={`px-3 py-2.5 rounded-lg text-left text-sm font-medium ${
+                activeTab === 'stats' ? 'bg-accent/10 text-accent' : 'text-secondary hover:bg-subtle'
+              }`}
+            >
+              Stats & Data
+            </button>
+          </nav>
+        </div>
       </div>
+
+      {mobileMenuOpen && (
+        <button
+          type="button"
+          aria-label="Close navigation overlay"
+          onClick={() => setMobileMenuOpen(false)}
+          className="md:hidden fixed inset-0 z-30 bg-scrim/50"
+        />
+      )}
+
+      {activeTab === 'discover' && mobileFilterOpen && (
+        <div
+          className={`mobile-filter-backdrop md:hidden fixed inset-0 z-40 bg-scrim/50 ${mobileFilterClosing ? 'mobile-filter-backdrop-closing' : ''}`}
+          onClick={closeMobileFilter}
+        >
+          <div
+            className={`mobile-filter-panel absolute inset-y-0 left-0 w-[92vw] max-w-[420px] overflow-y-auto border-r border-outline bg-surface p-4 shadow-2xl ${mobileFilterClosing ? 'mobile-filter-panel-closing' : ''}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <FilterDrawer
+              filter={filter}
+              onChangeFilter={setFilter}
+              onResetFilters={() => setFilter(DEFAULT_FILTER)}
+              onResetIgnored={handleResetIgnored}
+              ignoredCount={ignoredCount}
+              matchingCount={discoveryQueue.length}
+              onFetchMoreScryfall={handleFetchMoreScryfall}
+              isFetchingScryfall={isFetchingScryfall}
+              onCloseMobile={closeMobileFilter}
+            />
+          </div>
+        </div>
+      )}
 
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-3 sm:py-6 pb-20 md:pb-6">
@@ -518,11 +620,7 @@ export default function App() {
             </div>
 
             {/* Right Column (5 cols on desktop, Drawer on Mobile): Live Queue Filters & Active Queue Insights */}
-            <div
-              className={`lg:col-span-5 ${
-                mobileFilterOpen ? 'block' : 'hidden lg:block'
-              }`}
-            >
+            <div className="hidden lg:block lg:col-span-5">
               <FilterDrawer
                 filter={filter}
                 onChangeFilter={setFilter}
@@ -532,7 +630,6 @@ export default function App() {
                 matchingCount={discoveryQueue.length}
                 onFetchMoreScryfall={handleFetchMoreScryfall}
                 isFetchingScryfall={isFetchingScryfall}
-                onCloseMobile={() => setMobileFilterOpen(false)}
               />
 
               {/* Up Next Preview List on Desktop */}
@@ -628,65 +725,6 @@ export default function App() {
         <CatalogControls controller={controller} state={state} sequence={sequence} eligibleCount={discoveryQueue.length} />
       </SettingsModal>
 
-      {/* Mobile Bottom Tab Bar (Thumb-Zone Navigation for <768px) */}
-      <nav
-        aria-label="Mobile Bottom Navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-md border-t border-outline grid grid-cols-4 items-center h-14"
-      >
-        <button
-          type="button"
-          onClick={() => setActiveTab('discover')}
-          className={`flex flex-col items-center justify-center h-full ${
-            activeTab === 'discover'
-              ? 'text-accent'
-              : 'text-secondary'
-          }`}
-        >
-          <Flame className="w-5 h-5" />
-          <span className="text-[10px] font-medium mt-0.5">Discover</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('matches')}
-          className={`flex flex-col items-center justify-center h-full ${
-            activeTab === 'matches'
-              ? 'text-accent'
-              : 'text-secondary'
-          }`}
-        >
-          <Layers className="w-5 h-5" />
-          <span className="text-[10px] font-medium mt-0.5">
-            Matches ({shortlistCount})
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('history')}
-          className={`flex flex-col items-center justify-center h-full ${
-            activeTab === 'history'
-              ? 'text-accent'
-              : 'text-secondary'
-          }`}
-        >
-          <HistoryIcon className="w-5 h-5" />
-          <span className="text-[10px] font-medium mt-0.5">History</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('stats')}
-          className={`flex flex-col items-center justify-center h-full ${
-            activeTab === 'stats'
-              ? 'text-accent'
-              : 'text-secondary'
-          }`}
-        >
-          <BarChart3 className="w-5 h-5" />
-          <span className="text-[10px] font-medium mt-0.5">Stats</span>
-        </button>
-      </nav>
     </div>
   );
 }

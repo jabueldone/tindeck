@@ -8,6 +8,11 @@ const MANA_IMAGES: Partial<Record<string, string>> = {
   R: '/mana/R.webp',
   G: '/mana/G.webp',
   C: '/mana/C.webp',
+  'W/P': '/mana/WP.webp',
+  'U/P': '/mana/UP.webp',
+  'B/P': '/mana/BP.webp',
+  'R/P': '/mana/RP.webp',
+  'G/P': '/mana/GP.webp',
 };
 
 const COLOR_STYLES: Record<

@@ -78,21 +78,6 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
             Discovery Queue Filters
           </h3>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-mono-tabular text-secondary">
-            {matchingCount} available
-          </span>
-          {onCloseMobile && (
-            <button
-              type="button"
-              onClick={onCloseMobile}
-              aria-label="Close Filter Drawer"
-              className="lg:hidden p-1.5 min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg text-secondary hover:bg-subtle"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
-        </div>
       </div>
 
       {/* Text Search */}
@@ -311,6 +296,16 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
               : 'Load More from Scryfall API'}
           </span>
         </button>
+
+        {onCloseMobile && (
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 min-h-[40px] rounded-xl bg-accent hover:bg-accent-hover text-on-accent font-semibold text-xs transition-colors whitespace-nowrap"
+          >
+            Apply
+          </button>
+        )}
       </div>
     </aside>
   );

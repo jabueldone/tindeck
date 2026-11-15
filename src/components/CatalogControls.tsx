@@ -7,8 +7,8 @@ export function CatalogStatus({ controller }: { controller: CatalogController })
     <div className="space-y-2 text-xs text-secondary">
       <div role="status" aria-live="polite">
         {!controller.ready ? 'Restoring saved browser data…' : controller.saving ? 'Saving…'
-          : controller.storageError ? 'Not saved — previous committed data retained' : 'Saved on this browser'}
-        {controller.fetching && ' · Downloading / resolving saved details…'}
+          : controller.storageError ? 'Not saved — previous committed data retained' : ''}
+        {controller.fetching && 'Downloading / resolving saved details…'}
       </div>
       {(controller.error || controller.storageError || controller.hydrationError) && (
         <div role="alert" className="p-3 rounded border border-rose-500 text-rose-700 dark:text-rose-300">

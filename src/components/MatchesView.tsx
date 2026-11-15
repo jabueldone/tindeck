@@ -17,7 +17,7 @@ import {
   SwipeRecord,
   SwipeStatus,
 } from '../types/commander';
-import { ColorIdentityPips, ManaCostRow } from './ManaSymbols';
+import { ColorIdentityPips, ManaCostRow, ManaSymbolBadge } from './ManaSymbols';
 import { exportShortlistText, formatPhpPrice } from '../utils/commanderLogic';
 
 interface MatchesViewProps {
@@ -32,6 +32,16 @@ interface MatchesViewProps {
 const PRESET_TAGS = ['Build Next', 'Budget', 'Gimmick', 'High Power', 'Tribal', 'Spellslinger'];
 
 type SortByOption = 'priority' | 'date' | 'price_asc' | 'price_desc' | 'cmc_asc' | 'color';
+type ManaFilterValue = 'W' | 'U' | 'B' | 'R' | 'G' | 'C';
+
+const MANA_FILTERS: Array<{ value: ManaFilterValue; title: string }> = [
+  { value: 'W', title: 'White' },
+  { value: 'U', title: 'Blue' },
+  { value: 'B', title: 'Black' },
+  { value: 'R', title: 'Red' },
+  { value: 'G', title: 'Green' },
+  { value: 'C', title: 'Colorless' },
+];
 
 export const MatchesView: React.FC<MatchesViewProps> = ({
   cards,
@@ -45,6 +55,7 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
   const [tagFilter, setTagFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortByOption>('priority');
+  const [manaFilter, setManaFilter] = useState<ManaFilterValue[]>([]);
   const [editingCardId, setEditingCardId] = useState<string | null>(null);
   const [customTagInput, setCustomTagInput] = useState('');
   const [showExportModal, setShowExportModal] = useState(false);
@@ -61,6 +72,11 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
       const noteObj = annotations[c.id];
       if (tagFilter !== 'all') {
         if (!noteObj?.tags?.includes(tagFilter)) return false;
+      }
+
+      if (manaFilter.length > 0) {
+        const matchesMana = manaFilter.every((color) => c.color_identity.includes(color));
+        if (!matchesMana) return false;
       }
 
       if (searchQuery.trim()) {
@@ -97,7 +113,7 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
     });
 
     return list;
-  }, [cards, swipes, annotations, tierFilter, tagFilter, searchQuery, sortBy]);
+  }, [cards, swipes, annotations, tierFilter, tagFilter, searchQuery, sortBy, manaFilter]);
 
   const allUsedTags = useMemo(() => {
     const set = new Set<string>(PRESET_TAGS);
@@ -116,6 +132,15 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
     navigator.clipboard?.writeText(exportText).catch(() => {});
     setCopiedExport(true);
     setTimeout(() => setCopiedExport(false), 2000);
+  };
+
+  const toggleManaFilter = (value: ManaFilterValue) => {
+    setManaFilter((current) => {
+      if (current.includes(value)) {
+        return current.filter((item) => item !== value);
+      }
+      return [...current, value];
+    });
   };
 
   const toggleTagOnCard = (cardId: string, tag: string) => {
@@ -146,7 +171,7 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
             Commander Shortlist
           </h1>
           <p className="text-sm text-secondary mt-1">
-            Curate your Super Liked priority builds and Favorited commanders with deck notes.
+            Curate your Super Liked priority builds and Liked commanders with deck notes.
           </p>
         </div>
 
@@ -164,29 +189,53 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
       </div>
 
       {/* Filter & Sort Toolbar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        {/* Tier Segmented Tabs */}
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-subtle border border-outline self-start">
-          {(
-            [
-              { id: 'all', label: 'All Shortlisted' },
-              { id: 'superliked', label: 'Priority / Super Liked' },
-              { id: 'liked', label: 'Favorites' },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setTierFilter(tab.id)}
-              className={`px-3 py-1.5 min-h-[36px] text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
-                tierFilter === tab.id
-                  ? 'bg-surface text-foreground shadow-xs'
-                  : 'text-secondary hover:text-foreground'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-subtle border border-outline self-start">
+            {(
+              [
+                { id: 'all', label: 'All Shortlisted' },
+                { id: 'superliked', label: 'Super Liked' },
+                { id: 'liked', label: 'Liked' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setTierFilter(tab.id)}
+                className={`px-3 py-1.5 min-h-[36px] text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+                  tierFilter === tab.id
+                    ? 'bg-surface text-foreground shadow-xs'
+                    : 'text-secondary hover:text-foreground'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {MANA_FILTERS.map((filter) => {
+              const active = manaFilter.includes(filter.value);
+              return (
+                <button
+                  key={filter.value}
+                  type="button"
+                  onClick={() => toggleManaFilter(filter.value)}
+                  aria-label={`${filter.title} filter`}
+                  aria-pressed={active}
+                  title={filter.title}
+                  className={`w-9 h-9 inline-flex items-center justify-center rounded-lg border transition-colors ${
+                    active
+                      ? 'bg-surface border-outline shadow-xs'
+                      : 'bg-subtle border-outline text-secondary hover:text-foreground'
+                  }`}
+                >
+                  <ManaSymbolBadge symbol={filter.value} size="sm" />
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -240,10 +289,10 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
         <div className="rounded-2xl border border-outline bg-surface p-12 text-center max-w-xl mx-auto my-6">
           <Heart className="w-10 h-10 text-accent mx-auto mb-3 opacity-80" />
           <h2 className="font-display text-xl font-bold text-foreground">
-            No Commanders in Shortlist Yet
+            No Commanders found
           </h2>
           <p className="text-sm text-secondary mt-2 mb-6">
-            Swipe right to Favorite or swipe up to Super Like commanders in the Discover queue to start planning your next 99-card brew.
+            Swipe right to Favorite or swipe up to Super Like commanders in the Discover queue.
           </p>
           <button
             type="button"
@@ -300,12 +349,12 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
                             {isSuper ? (
                               <>
                                 <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                                <span>Priority Build</span>
+                                <span>Super Liked</span>
                               </>
                             ) : (
                               <>
                                 <Heart className="w-3.5 h-3.5 fill-emerald-500 text-emerald-500" />
-                                <span>Favorited</span>
+                                <span>Liked</span>
                               </>
                             )}
                           </span>
@@ -451,12 +500,12 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
                       }
                       className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-lg text-xs font-medium text-secondary hover:bg-subtle/70 transition-colors whitespace-nowrap"
                     >
-                      <Star
-                        className={`w-3.5 h-3.5 ${
-                          isSuper ? 'fill-amber-400 text-amber-400' : ''
-                        }`}
-                      />
-                      <span>{isSuper ? 'Demote' : 'Super Like'}</span>
+                      {isSuper ? (
+                        <Heart className="w-3.5 h-3.5 text-rose-400" />
+                      ) : (
+                        <Star className="w-3.5 h-3.5 amber-400 text-amber-400" />
+                      )}
+                      <span>{isSuper ? 'Demote' : 'Promote'}</span>
                     </button>
                   </div>
 
@@ -532,7 +581,7 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
                     : 'border-outline text-secondary'
                 }`}
               >
-                Annotated List (with PHP & Notes)
+                Export as CSV
               </button>
             </div>
 

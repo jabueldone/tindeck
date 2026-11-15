@@ -150,12 +150,17 @@ test('calculateCommanderStats computes accurate ratio, average CMC, and PHP tota
   assert.equal(stats.totalEstimatedPhp, 1053 + 29);
 });
 
-test('exportShortlistText formats Moxfield and Detailed shortlist exports properly', () => {
+test('exportShortlistText formats Moxfield and CSV-style shortlist exports properly', () => {
   const swipes: Record<string, SwipeRecord> = {
     'zada-2': { cardId: 'zada-2', status: 'superliked', timestamp: 2000 },
   };
   const mox = exportShortlistText(mockCards, swipes, {}, 'moxfield');
   assert.equal(mox, '1 Zada, Hedron Grinder (BFZ)');
+
+  const csv = exportShortlistText(mockCards, swipes, {
+    'zada-2': { cardId: 'zada-2', tags: ['Budget', 'Gimmick'], notes: 'Test', updatedAt: 2000 },
+  }, 'detailed');
+  assert.equal(csv, 'Name,Vote,Tags\n1 Zada, Hedron Grinder (BFZ),Super Like,Budget, Gimmick');
 });
 
 test('mapScryfallCardToCommander handles double-faced Scryfall objects cleanly', () => {
