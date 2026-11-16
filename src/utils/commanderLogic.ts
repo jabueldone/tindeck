@@ -87,6 +87,18 @@ export function matchesColorFilter(
 }
 
 /**
+ * Toggles a single mana color in a list without adding any implicit colors.
+ * Clicking White selects just White; clicking Red afterward keeps White and adds Red.
+ */
+export function toggleSelectedColors<T extends string>(current: T[], value: T): T[] {
+  if (current.includes(value)) {
+    return current.filter((item) => item !== value);
+  }
+
+  return [...current, value];
+}
+
+/**
  * Returns the maximum PHP price threshold for a given preset or custom cap.
  */
 export function getEffectiveMaxPhp(filter: Pick<FilterState, 'pricePreset' | 'maxPhpPrice'>): number | null {

@@ -9,6 +9,7 @@ import {
   calculateCommanderStats,
   exportShortlistText,
   mapScryfallCardToCommander,
+  toggleSelectedColors,
 } from './commanderLogic';
 import { CommanderCard, FilterState, SwipeRecord } from '../types/commander';
 
@@ -104,6 +105,15 @@ test('matchesColorFilter supports both includes and exact modes', () => {
   assert.equal(matchesColorFilter(['W', 'U', 'B', 'G'], ['W', 'U'], 'includes'), true);
   assert.equal(matchesColorFilter(['W', 'U', 'B', 'G'], ['W', 'U'], 'exact'), false);
   assert.equal(matchesColorFilter(['R'], ['R'], 'exact'), true);
+  assert.equal(matchesColorFilter(['W', 'R'], ['W'], 'exact'), false);
+  assert.equal(matchesColorFilter(['W', 'R'], ['W', 'R'], 'exact'), true);
+});
+
+test('toggleSelectedColors keeps mana filters explicit and additive', () => {
+  assert.deepEqual(toggleSelectedColors([], 'W'), ['W']);
+  assert.deepEqual(toggleSelectedColors(['W'], 'W'), []);
+  assert.deepEqual(toggleSelectedColors(['W'], 'R'), ['W', 'R']);
+  assert.deepEqual(toggleSelectedColors(['W', 'R'], 'R'), ['W']);
 });
 
 test('filterAndSortCommanders filters by swiped IDs, price preset, text search, and sorts by mode', () => {

@@ -13,6 +13,7 @@ import {
   PricePreset,
 } from '../types/commander';
 import { ManaSymbolBadge } from './ManaSymbols';
+import { toggleSelectedColors } from '../utils/commanderLogic';
 
 interface FilterDrawerProps {
   filter: FilterState;
@@ -56,13 +57,10 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
   onCloseMobile,
 }) => {
   const toggleColor = (c: MtgColor) => {
-    onChangeFilter((prev) => {
-      const exists = prev.colors.includes(c);
-      const nextColors = exists
-        ? prev.colors.filter((item) => item !== c)
-        : [...prev.colors, c];
-      return { ...prev, colors: nextColors };
-    });
+    onChangeFilter((prev) => ({
+      ...prev,
+      colors: toggleSelectedColors(prev.colors, c),
+    }));
   };
 
   return (

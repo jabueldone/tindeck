@@ -10,6 +10,7 @@ import {
   ExternalLink,
   Search,
   NotebookPen,
+  X,
 } from 'lucide-react';
 import {
   CommanderAnnotation,
@@ -17,8 +18,18 @@ import {
   SwipeRecord,
   SwipeStatus,
 } from '../types/commander';
-import { ColorIdentityPips, ManaCostRow, ManaSymbolBadge } from './ManaSymbols';
-import { exportShortlistText, formatPhpPrice } from '../utils/commanderLogic';
+import {
+  ColorIdentityPips,
+  FormattedOracleText,
+  ManaCostRow,
+  ManaSymbolBadge,
+} from './ManaSymbols';
+import {
+  exportShortlistText,
+  formatPhpPrice,
+  matchesColorFilter,
+  toggleSelectedColors,
+} from '../utils/commanderLogic';
 
 interface MatchesViewProps {
   cards: CommanderCard[];
@@ -61,6 +72,7 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
   const [showExportModal, setShowExportModal] = useState(false);
   const [exportFormat, setExportFormat] = useState<'moxfield' | 'detailed'>('moxfield');
   const [copiedExport, setCopiedExport] = useState(false);
+  const [previewCard, setPreviewCard] = useState<CommanderCard | null>(null);
 
   const matchedCards = useMemo(() => {
     const list = cards.filter((c) => {
@@ -75,8 +87,7 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
       }
 
       if (manaFilter.length > 0) {
-        const matchesMana = manaFilter.every((color) => c.color_identity.includes(color));
-        if (!matchesMana) return false;
+        if (!matchesColorFilter(c.color_identity, manaFilter, 'exact')) return false;
       }
 
       if (searchQuery.trim()) {
@@ -135,12 +146,7 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
   };
 
   const toggleManaFilter = (value: ManaFilterValue) => {
-    setManaFilter((current) => {
-      if (current.includes(value)) {
-        return current.filter((item) => item !== value);
-      }
-      return [...current, value];
-    });
+    setManaFilter((current) => toggleSelectedColors(current, value));
   };
 
   const toggleTagOnCard = (cardId: string, tag: string) => {
@@ -319,7 +325,20 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
             return (
               <article
                 key={card.id}
-                className={`rounded-2xl bg-surface  border ${
+                role="button"
+                tabIndex={0}
+                onClick={(e) => {
+                  const target = e.target as HTMLElement;
+                  if (target.closest('button, a, input, textarea, select')) return;
+                  setPreviewCard(card);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setPreviewCard(card);
+                  }
+                }}
+                className={`rounded-2xl bg-surface border cursor-pointer focus:outline-none focus:ring-2 focus:ring-accent/60 ${
                   isSuper
                     ? 'border-amber-500/60 dark:border-amber-400/50'
                     : 'border-outline'
@@ -532,6 +551,114 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
               </article>
             );
           })}
+        </div>
+      )}
+
+      {/* Card Preview Modal */}
+      {previewCard && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="preview-card-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
+          onClick={() => setPreviewCard(null)}
+        >
+          <div
+            className="relative w-full max-w-2xl rounded-3xl border border-outline bg-surface shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-outline px-4 py-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-xs font-medium text-secondary">Commander Preview</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewCard(null)}
+                aria-label="Close commander preview"
+                className="p-2 rounded-lg text-secondary hover:text-foreground hover:bg-subtle"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="max-h-[80vh] overflow-y-auto p-4 sm:p-6">
+              <div className="flex flex-col sm:flex-row gap-5 sm:items-start">
+                <div className="w-full max-w-[220px] mx-auto sm:mx-0 shrink-0 overflow-hidden rounded-2xl border border-outline bg-scrim">
+                  <img
+                    src={previewCard.image_uri}
+                    alt={previewCard.name}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-auto object-cover scale-[1.015]"
+                  />
+                </div>
+
+                <div className="min-w-0 flex-1 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h2 id="preview-card-title" className="font-display text-2xl font-bold text-foreground leading-tight">
+                        {previewCard.name}
+                      </h2>
+                      <p className="text-sm text-secondary mt-1">{previewCard.type_line}</p>
+                    </div>
+                    <span className="font-mono-tabular text-sm font-semibold text-secondary">
+                      {formatPhpPrice(previewCard.php_price)}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <ColorIdentityPips colors={previewCard.color_identity} size="md" />
+                    <span aria-hidden="true" className="text-secondary">·</span>
+                    <span className="font-mono-tabular text-sm text-secondary">
+                      CMC {previewCard.cmc}
+                    </span>
+                    <span aria-hidden="true" className="text-secondary">·</span>
+                    <span className="text-secondary text-sm">{previewCard.set_name}</span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-outline bg-subtle px-3 py-2 text-sm">
+                    <span className="font-medium text-secondary capitalize">{previewCard.rarity}</span>
+                    <span aria-hidden="true" className="text-secondary">·</span>
+                    <span className="font-medium text-secondary">{previewCard.power}/{previewCard.toughness}</span>
+                    <span aria-hidden="true" className="text-secondary">·</span>
+                    <ManaCostRow manaCost={previewCard.mana_cost} size="md" />
+                  </div>
+
+                  <div className="rounded-xl border border-outline bg-page p-3">
+                    <FormattedOracleText text={previewCard.oracle_text} />
+                  </div>
+
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <a
+                      href={previewCard.scryfall_uri}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-3 py-2 min-h-[36px] rounded-xl border border-outline bg-subtle text-xs font-medium text-foreground hover:bg-subtle/80 transition-colors"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>View on Scryfall</span>
+                    </a>
+                    <a
+                      href={previewCard.edhrec_uri}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-3 py-2 min-h-[36px] rounded-xl border border-outline bg-subtle text-xs font-medium text-foreground hover:bg-subtle/80 transition-colors"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>View on EDHREC</span>
+                    </a>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs text-secondary">
+                    {previewCard.loyalty && (
+                      <div>
+                        Loyalty: {previewCard.loyalty}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
